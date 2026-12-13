@@ -16,7 +16,7 @@ index 2785fdc..907aa49 100644
        - name: Check out repository
          uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 diff --git a/androidApp/build.gradle.kts b/androidApp/build.gradle.kts
-index 5ee2a19..ffbbf57 100644
+index 5ee2a19..042aced 100644
 --- a/androidApp/build.gradle.kts
 +++ b/androidApp/build.gradle.kts
 @@ -264,17 +264,17 @@ android {
@@ -28,7 +28,7 @@ index 5ee2a19..ffbbf57 100644
          minSdk = 24
          targetSdk = 37
 -        versionCode = 156
-+        versionCode = 159
++        versionCode = 160
          versionName = appVersion
  
          testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -65,6 +65,24 @@ index 5ee2a19..ffbbf57 100644
          }
      }
  
+diff --git a/androidApp/proguard-rules.pro b/androidApp/proguard-rules.pro
+index 39b0ea7..b4278f4 100644
+--- a/androidApp/proguard-rules.pro
++++ b/androidApp/proguard-rules.pro
+@@ -24,3 +24,13 @@
+ -keepclassmembers class rikka.shizuku.Shizuku {
+     private static rikka.shizuku.ShizukuRemoteProcess newProcess(java.lang.String[], java.lang.String[], java.lang.String);
+ }
++
++# dbMusic: PoToken minting runs through a WebView JavaScript bridge.
++# R8 must not strip or rename the bridge, the token service, or the
++# InnerTubeX extraction entry points, or release playback fails while
++# debug playback works.
++-keep class com.metrolist.shared.youtube.playback.** { *; }
++-keep class com.metrolist.innertubex.extraction.** { *; }
++-keepclassmembers class * {
++    @android.webkit.JavascriptInterface <methods>;
++}
 diff --git a/androidApp/src/main/kotlin/com/metrolist/android/ui/theme/Theme.kt b/androidApp/src/main/kotlin/com/metrolist/android/ui/theme/Theme.kt
 index f5d41db..53feae8 100644
 --- a/androidApp/src/main/kotlin/com/metrolist/android/ui/theme/Theme.kt
@@ -3438,8 +3456,30 @@ index 73eda10..96a154d 100644
  
      <color name="widget_text_primary">@color/widget_on_surface</color>
      <color name="widget_text_secondary">@color/widget_on_surface_variant</color>
+diff --git a/shared/src/commonMain/composeResources/values-in/strings.xml b/shared/src/commonMain/composeResources/values-in/strings.xml
+index 30a8f60..e2e1626 100644
+--- a/shared/src/commonMain/composeResources/values-in/strings.xml
++++ b/shared/src/commonMain/composeResources/values-in/strings.xml
+@@ -277,7 +277,7 @@
+     <string name="settings_open_supported_links_title">Buka tautan yang didukung</string>
+     <string name="settings_updates_title">Pembaruan</string>
+     <string name="settings_updates_available_description">Pembaruan baru Metrolist tersedia</string>
+-    <string name="settings_about_title">Tentang Metrolist</string>
++    <string name="settings_about_title">Tentang dbMusic</string>
+     <string name="settings_search_placeholder">Cari pengaturan</string>
+     <string name="settings_search_no_results">Tidak ada pengaturan yang ditemukan</string>
+     <string name="settings_search_no_results_desc">Tidak menemukan kecocokan untuk %1$s</string>
+@@ -1222,7 +1222,7 @@
+     <string name="menu_keyboard_shortcuts">Pintasan keyboard</string>
+     <string name="menu_application_logs">Log aplikasi</string>
+     <string name="menu_report_issue">Laporkan masalah…</string>
+-    <string name="menu_about_metrolist">Tentang Metrolist</string>
++    <string name="menu_about_metrolist">Tentang dbMusic</string>
+     <string name="menu_song">Lagu</string>
+     <string name="menu_back">Kembali</string>
+     <string name="menu_new_playlist">Playlist baru</string>
 diff --git a/shared/src/commonMain/composeResources/values/strings.xml b/shared/src/commonMain/composeResources/values/strings.xml
-index 0985d5f..eb314e2 100644
+index 0985d5f..8fcc2cb 100644
 --- a/shared/src/commonMain/composeResources/values/strings.xml
 +++ b/shared/src/commonMain/composeResources/values/strings.xml
 @@ -8,7 +8,7 @@
@@ -3451,6 +3491,24 @@ index 0985d5f..eb314e2 100644
      <string name="account_menu_license" translatable="false">GPL-3.0 MetrolistGroup</string>
      <!-- Translators: Apple mobile platform name displayed in application information. -->
      <!-- Translators: Navigation label for home in the multiple app screens. -->
+@@ -908,7 +908,7 @@
+     <!-- Translators: Supporting text beneath the available option in the settings. -->
+     <string name="settings_updates_available_description">A new Metrolist update is available</string>
+     <!-- Translators: Heading for about in the settings. -->
+-    <string name="settings_about_title">About Metrolist</string>
++    <string name="settings_about_title">About dbMusic</string>
+     <!-- Translators: Heading for devtools in the settings and app-wide dialogs. -->
+     <string name="devtools_title" translatable="false">Devtools</string>
+     <!-- Translators: Label for devtools enabled in the About screen. -->
+@@ -3979,7 +3979,7 @@
+     <!-- Translators: Progress or status message for report issue in the desktop application menu. -->
+     <string name="menu_report_issue">Report an issue…</string>
+     <!-- Translators: Label for about metrolist in the desktop application menu. -->
+-    <string name="menu_about_metrolist">About Metrolist</string>
++    <string name="menu_about_metrolist">About dbMusic</string>
+     <!-- Translators: Label for song in the desktop application menu. -->
+     <string name="menu_song">Song</string>
+     <!-- Translators: Imperative action label for stop in the desktop application menu. -->
 diff --git a/shared/src/commonMain/kotlin/com/metrolist/shared/settings/Settings.kt b/shared/src/commonMain/kotlin/com/metrolist/shared/settings/Settings.kt
 index 5b20edb..1f25b32 100644
 --- a/shared/src/commonMain/kotlin/com/metrolist/shared/settings/Settings.kt

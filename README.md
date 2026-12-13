@@ -1,6 +1,6 @@
-# NadaKita
+# dbMusic
 
-NadaKita adalah fork [Metrolist](https://github.com/MetrolistGroup/Metrolist)
+dbMusic adalah fork [Metrolist](https://github.com/MetrolistGroup/Metrolist)
 dengan nama, ikon, warna aksen, dan applicationId (`id.nadakita.music`)
 sendiri. Kredit penuh untuk MetrolistGroup dan para kontributornya.
 
@@ -13,7 +13,7 @@ Repo ini menyimpan patch rebrand (`nadakita.patch`, berbasis commit
 upstream `e6d3deda9e29db75fd0b30dab70a06940ae23a2b`) dan workflow GitHub
 Actions `.github/workflows/build-nadakita.yml`. Workflow itu mengambil
 sumber Metrolist resmi pada commit tersebut, menerapkan patch, lalu
-membangun APK debug dan mengunggahnya sebagai artifact
-`NadaKita-debug-apk`.
+membangun APK release dan mengunggahnya sebagai artifact
+`dbMusic-release-apk`.
 
 Detail perubahan rebrand ada di `NADAKITA.md`.

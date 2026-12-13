@@ -1,0 +1,197 @@
+diff --git a/.github/workflows/reusable-android-build.yml b/.github/workflows/reusable-android-build.yml
+index 2785fdc..907aa49 100644
+--- a/.github/workflows/reusable-android-build.yml
++++ b/.github/workflows/reusable-android-build.yml
+@@ -83,8 +83,10 @@ on:
+ jobs:
+   build:
+     name: APK
+-    runs-on: ${{ inputs.flex-scheduling && 'blacksmith-8vcpu-ubuntu-2604;scheduling=flex' || 'blacksmith-8vcpu-ubuntu-2604' }}
+-    timeout-minutes: 20
++    # NadaKita fork: upstream Blacksmith runners are not available on a
++    # personal fork, so build on the standard GitHub-hosted runner.
++    runs-on: ubuntu-latest
++    timeout-minutes: 60
+     steps:
+       - name: Check out repository
+         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+diff --git a/androidApp/build.gradle.kts b/androidApp/build.gradle.kts
+index 5ee2a19..2a7b527 100644
+--- a/androidApp/build.gradle.kts
++++ b/androidApp/build.gradle.kts
+@@ -264,7 +264,7 @@ android {
+     }
+ 
+     defaultConfig {
+-        applicationId = "com.metrolist.music"
++        applicationId = "id.nadakita.music"
+         minSdk = 24
+         targetSdk = 37
+         versionCode = 156
+@@ -274,7 +274,7 @@ android {
+         vectorDrawables.useSupportLibrary = true
+ 
+         buildConfigField("Long", "DISCORD_APP_ID", "1447278780795064401L")
+-        buildConfigField("Boolean", "UPDATER_ENABLED", "true")
++        buildConfigField("Boolean", "UPDATER_ENABLED", "false")
+         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
+     }
+ 
+@@ -305,7 +305,7 @@ android {
+             isMinifyEnabled = true
+             isShrinkResources = true
+             ndk.debugSymbolLevel = "FULL"
+-            manifestPlaceholders["appLabel"] = "Metrolist"
++            manifestPlaceholders["appLabel"] = "NadaKita"
+             proguardFiles(
+                 getDefaultProguardFile("proguard-android-optimize.txt"),
+                 "proguard-rules.pro",
+@@ -327,8 +327,7 @@ android {
+             matchingFallbacks += "release"
+         }
+         debug {
+-            applicationIdSuffix = ".debug"
+-            manifestPlaceholders["appLabel"] = "Metrolist KMP Debug"
++            manifestPlaceholders["appLabel"] = "NadaKita"
+         }
+     }
+ 
+diff --git a/androidApp/src/main/res/drawable/ic_launcher_foreground.xml b/androidApp/src/main/res/drawable/ic_launcher_foreground.xml
+index 0be7651..77c8119 100644
+--- a/androidApp/src/main/res/drawable/ic_launcher_foreground.xml
++++ b/androidApp/src/main/res/drawable/ic_launcher_foreground.xml
+@@ -1,17 +1,23 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- NadaKita launcher foreground: flat equalizer bars (amber/teal/white on navy). -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:height="108dp"
+     android:width="108dp"
+-    android:viewportWidth="30.0"
+-    android:viewportHeight="32.0">
+-    <group
+-        android:scaleX="0.47"
+-        android:scaleY="0.5"
+-        android:translateX="7.8"
+-        android:translateY="8.0">
+-        <path
+-            android:fillColor="#00000000"
+-            android:pathData="M9.5,15.5L3.707,21.293C3.317,21.684 3.317,22.317 3.707,22.707L9.293,28.293C9.683,28.684 10.317,28.684 10.707,28.293L16.707,22.293C16.895,22.105 17,21.851 17,21.586V4.468C17,3.578 18.074,3.132 18.705,3.759L28,13"
+-            android:strokeColor="@color/ic_launcher_glyph"
+-            android:strokeWidth="5.0" />
+-    </group>
++    android:height="108dp"
++    android:viewportWidth="108"
++    android:viewportHeight="108">
++    <path
++        android:fillColor="#FF2EC4B6"
++        android:pathData="M30,46h8v16h-8z" />
++    <path
++        android:fillColor="#FFFFB300"
++        android:pathData="M42,36h8v36h-8z" />
++    <path
++        android:fillColor="#FFFFFFFF"
++        android:pathData="M54,28h8v52h-8z" />
++    <path
++        android:fillColor="#FFFFB300"
++        android:pathData="M66,40h8v28h-8z" />
++    <path
++        android:fillColor="#FF2EC4B6"
++        android:pathData="M78,50h8v8h-8z" />
+ </vector>
+diff --git a/androidApp/src/main/res/drawable/ic_launcher_monochrome.xml b/androidApp/src/main/res/drawable/ic_launcher_monochrome.xml
+index e6f0462..116b7fe 100644
+--- a/androidApp/src/main/res/drawable/ic_launcher_monochrome.xml
++++ b/androidApp/src/main/res/drawable/ic_launcher_monochrome.xml
+@@ -1,17 +1,23 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- NadaKita monochrome launcher icon: same equalizer bars, single colour. -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:height="108dp"
+     android:width="108dp"
+-    android:viewportWidth="30.0"
+-    android:viewportHeight="32.0">
+-    <group
+-        android:scaleX="0.47"
+-        android:scaleY="0.5"
+-        android:translateX="7.8"
+-        android:translateY="8.0">
+-        <path
+-            android:fillColor="#00000000"
+-            android:pathData="M9.5,15.5L3.707,21.293C3.317,21.684 3.317,22.317 3.707,22.707L9.293,28.293C9.683,28.684 10.317,28.684 10.707,28.293L16.707,22.293C16.895,22.105 17,21.851 17,21.586V4.468C17,3.578 18.074,3.132 18.705,3.759L28,13"
+-            android:strokeColor="#FF000000"
+-            android:strokeWidth="5.0" />
+-    </group>
++    android:height="108dp"
++    android:viewportWidth="108"
++    android:viewportHeight="108">
++    <path
++        android:fillColor="#FF000000"
++        android:pathData="M30,46h8v16h-8z" />
++    <path
++        android:fillColor="#FF000000"
++        android:pathData="M42,36h8v36h-8z" />
++    <path
++        android:fillColor="#FF000000"
++        android:pathData="M54,28h8v52h-8z" />
++    <path
++        android:fillColor="#FF000000"
++        android:pathData="M66,40h8v28h-8z" />
++    <path
++        android:fillColor="#FF000000"
++        android:pathData="M78,50h8v8h-8z" />
+ </vector>
+diff --git a/androidApp/src/main/res/values-v31/colors.xml b/androidApp/src/main/res/values-v31/colors.xml
+index 89ed7dc..18528f9 100644
+--- a/androidApp/src/main/res/values-v31/colors.xml
++++ b/androidApp/src/main/res/values-v31/colors.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <!-- Original icon follows the wallpaper's primary container, like the About screen logo. -->
+-    <color name="ic_launcher_background">@color/widget_primary_container</color>
+-    <color name="ic_launcher_glyph">@color/widget_on_primary_container</color>
++    <!-- NadaKita fork icon: fixed navy background, amber glyph. -->
++    <color name="ic_launcher_background">#FF0B1F3A</color>
++    <color name="ic_launcher_glyph">#FFFFB300</color>
+ </resources>
+diff --git a/androidApp/src/main/res/values/colors.xml b/androidApp/src/main/res/values/colors.xml
+index 73eda10..f0df546 100644
+--- a/androidApp/src/main/res/values/colors.xml
++++ b/androidApp/src/main/res/values/colors.xml
+@@ -3,8 +3,8 @@
+     <color name="startup_background">@android:color/background_light</color>
+     <color name="teal_200">#FF03DAC5</color>
+     <color name="teal_700">#FF018786</color>
+-    <color name="ic_launcher_background">#FF000000</color>
+-    <color name="ic_launcher_glyph">#FFFFFFFF</color>
++    <color name="ic_launcher_background">#FF0B1F3A</color>
++    <color name="ic_launcher_glyph">#FFFFB300</color>
+ 
+     <color name="widget_text_primary">@color/widget_on_surface</color>
+     <color name="widget_text_secondary">@color/widget_on_surface_variant</color>
+diff --git a/shared/src/commonMain/composeResources/values/strings.xml b/shared/src/commonMain/composeResources/values/strings.xml
+index 0985d5f..ecf18bf 100644
+--- a/shared/src/commonMain/composeResources/values/strings.xml
++++ b/shared/src/commonMain/composeResources/values/strings.xml
+@@ -8,7 +8,7 @@
+ <resources xmlns:tools="http://schemas.android.com/tools">
+     <!-- Bottom navigation -->
+     <!-- Translators: Label for app name in the multiple app screens. -->
+-    <string name="app_name" translatable="false">Metrolist</string>
++    <string name="app_name" translatable="false">NadaKita</string>
+     <string name="account_menu_license" translatable="false">GPL-3.0 MetrolistGroup</string>
+     <!-- Translators: Apple mobile platform name displayed in application information. -->
+     <!-- Translators: Navigation label for home in the multiple app screens. -->
+diff --git a/shared/src/commonMain/kotlin/com/metrolist/shared/ui/theme/CommonTheme.kt b/shared/src/commonMain/kotlin/com/metrolist/shared/ui/theme/CommonTheme.kt
+index c85edd2..877e871 100644
+--- a/shared/src/commonMain/kotlin/com/metrolist/shared/ui/theme/CommonTheme.kt
++++ b/shared/src/commonMain/kotlin/com/metrolist/shared/ui/theme/CommonTheme.kt
+@@ -40,7 +40,7 @@ import com.metrolist.shared.utils.artworkColors
+ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.withContext
+ 
+-val DefaultThemeColor = Color(0xFF6750A4)
++val DefaultThemeColor = Color(0xFFFFB300) // NadaKita amber accent (fork rebrand)
+ 
+ val LocalPlayerDarkThemeColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
+ 

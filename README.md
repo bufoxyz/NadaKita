@@ -1,8 +1,9 @@
 # dbMusic
 
 dbMusic adalah fork [Metrolist](https://github.com/MetrolistGroup/Metrolist)
-dengan nama, ikon, warna aksen, dan applicationId (`id.nadakita.music`)
-sendiri. Kredit penuh untuk MetrolistGroup dan para kontributornya.
+dengan nama, ikon, UI krem retro (latar krem hangat, aksen teal dan
+amber, kartu membulat besar, tombol play amber), dan applicationId
+(`id.nadakita.music`) sendiri. Kredit penuh untuk MetrolistGroup dan para kontributornya.
 
 Lisensi: GPL-3.0, sama seperti proyek aslinya. Lihat berkas LICENSE di
 repo Metrolist upstream.

@@ -16,7 +16,7 @@ index 2785fdc..907aa49 100644
        - name: Check out repository
          uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 diff --git a/androidApp/build.gradle.kts b/androidApp/build.gradle.kts
-index 5ee2a19..a0f1044 100644
+index 5ee2a19..ffbbf57 100644
 --- a/androidApp/build.gradle.kts
 +++ b/androidApp/build.gradle.kts
 @@ -264,17 +264,17 @@ android {
@@ -28,7 +28,7 @@ index 5ee2a19..a0f1044 100644
          minSdk = 24
          targetSdk = 37
 -        versionCode = 156
-+        versionCode = 158
++        versionCode = 159
          versionName = appVersion
  
          testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -64,6 +64,19 @@ index 5ee2a19..a0f1044 100644
 +            manifestPlaceholders["appLabel"] = "dbMusic"
          }
      }
+ 
+diff --git a/androidApp/src/main/kotlin/com/metrolist/android/ui/theme/Theme.kt b/androidApp/src/main/kotlin/com/metrolist/android/ui/theme/Theme.kt
+index f5d41db..53feae8 100644
+--- a/androidApp/src/main/kotlin/com/metrolist/android/ui/theme/Theme.kt
++++ b/androidApp/src/main/kotlin/com/metrolist/android/ui/theme/Theme.kt
+@@ -77,7 +77,7 @@ fun MetrolistTheme(
+     val isTv = remember(context) { context.isAndroidTv() }
+     val paletteStyle = Settings.shared.themePaletteStyle
+ 
+-    val useSystemDynamicColor = dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
++    val useSystemDynamicColor = false // dbMusic identity scheme, never wallpaper colours
+ 
+     val contrast = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) rememberSystemContrast(context) else 0f
  
 diff --git a/androidApp/src/main/res/drawable-nodpi/ic_launcher_foreground.png b/androidApp/src/main/res/drawable-nodpi/ic_launcher_foreground.png
 new file mode 100644
@@ -3438,16 +3451,285 @@ index 0985d5f..eb314e2 100644
      <string name="account_menu_license" translatable="false">GPL-3.0 MetrolistGroup</string>
      <!-- Translators: Apple mobile platform name displayed in application information. -->
      <!-- Translators: Navigation label for home in the multiple app screens. -->
+diff --git a/shared/src/commonMain/kotlin/com/metrolist/shared/settings/Settings.kt b/shared/src/commonMain/kotlin/com/metrolist/shared/settings/Settings.kt
+index 5b20edb..1f25b32 100644
+--- a/shared/src/commonMain/kotlin/com/metrolist/shared/settings/Settings.kt
++++ b/shared/src/commonMain/kotlin/com/metrolist/shared/settings/Settings.kt
+@@ -393,10 +393,10 @@ class Settings(
+     var knownUploadIdsJson by preference(KnownUploadIdsJsonKey, "")
+     var hasNewUploads by preference(HasNewUploadsKey, false)
+ 
+-    var materialYouEnabled by preference(true)
++    var materialYouEnabled by preference(false) // dbMusic: identity theme by default
+     var uiEnhancements by preference(true)
+     var dynamicTheme by preference(true)
+-    var themeMode by preference(ThemeMode.AUTO)
++    var themeMode by preference(ThemeMode.LIGHT) // dbMusic: krem retro light by default
+     var autoPureBlack by preference(AutoPureBlackKey, false)
+     var selectedThemeColor by preference(0L)
+     var themePaletteStyle by preference(ThemePaletteStyle.DYNAMIC)
+diff --git a/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/PlayerControls.kt b/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/PlayerControls.kt
+index be09793..1181a54 100644
+--- a/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/PlayerControls.kt
++++ b/shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/PlayerControls.kt
+@@ -334,8 +334,8 @@ fun PlayerPrimaryControls(
+     showLabels: Boolean = true,
+     sideButtonContainerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+     sideButtonContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+-    centerButtonContainerColor: Color = MaterialTheme.colorScheme.primary,
+-    centerButtonContentColor: Color = MaterialTheme.colorScheme.onPrimary,
++    centerButtonContainerColor: Color = MaterialTheme.colorScheme.tertiary, // dbMusic amber play button
++    centerButtonContentColor: Color = MaterialTheme.colorScheme.onTertiary,
+     useRoundedRect: Boolean = false,
+     playPauseFocusRequester: FocusRequester? = null,
+     previousText: String = stringResource(Res.string.previous),
 diff --git a/shared/src/commonMain/kotlin/com/metrolist/shared/ui/theme/CommonTheme.kt b/shared/src/commonMain/kotlin/com/metrolist/shared/ui/theme/CommonTheme.kt
-index c85edd2..af42082 100644
+index c85edd2..f373a81 100644
 --- a/shared/src/commonMain/kotlin/com/metrolist/shared/ui/theme/CommonTheme.kt
 +++ b/shared/src/commonMain/kotlin/com/metrolist/shared/ui/theme/CommonTheme.kt
-@@ -40,7 +40,7 @@ import com.metrolist.shared.utils.artworkColors
+@@ -8,6 +8,8 @@
+ package com.metrolist.shared.ui.theme
+ 
+ import androidx.compose.material3.ColorScheme
++import androidx.compose.material3.darkColorScheme
++import androidx.compose.material3.lightColorScheme
+ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+ import androidx.compose.material3.MaterialExpressiveTheme
+ import androidx.compose.material3.MotionScheme
+@@ -35,12 +37,11 @@ import com.metrolist.shared.settings.Settings
+ import com.metrolist.shared.settings.ThemePaletteStyle
+ import com.metrolist.shared.ui.haptics.MetrolistHapticsProvider
+ import com.metrolist.shared.ui.settings.IosAppearanceProvider
+-import com.metrolist.shared.utils.Logger
+ import com.metrolist.shared.utils.artworkColors
  import kotlinx.coroutines.Dispatchers
  import kotlinx.coroutines.withContext
  
 -val DefaultThemeColor = Color(0xFF6750A4)
-+val DefaultThemeColor = Color(0xFFFFB300) // dbMusic amber accent (fork rebrand)
++val DefaultThemeColor = Color(0xFF0B6B6B) // dbMusic teal (fork identity, krem retro mockup)
  
  val LocalPlayerDarkThemeColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
  
+@@ -135,21 +136,87 @@ fun rememberDynamicColorScheme(
+     }
+ }
+ 
++// dbMusic identity (krem retro): warm cream surfaces, teal titles/accents,
++// amber play/action colour, brown-black text. This fork always uses this
++// scheme so the app looks like dbMusic, not stock Metrolist, on every install.
++fun dbMusicColorScheme(isDark: Boolean): ColorScheme =
++    if (isDark) {
++        darkColorScheme(
++            primary = Color(0xFF5FC6BD),
++            onPrimary = Color(0xFF00332F),
++            primaryContainer = Color(0xFF0E4A47),
++            onPrimaryContainer = Color(0xFFCDE8E2),
++            secondary = Color(0xFFFFB84D),
++            onSecondary = Color(0xFF4A2A00),
++            secondaryContainer = Color(0xFF5C3A08),
++            onSecondaryContainer = Color(0xFFFBE3BC),
++            tertiary = Color(0xFFFFB84D),
++            onTertiary = Color(0xFF4A2A00),
++            tertiaryContainer = Color(0xFF5C3A08),
++            onTertiaryContainer = Color(0xFFFBE3BC),
++            background = Color(0xFF171310),
++            onBackground = Color(0xFFF3E6D2),
++            surface = Color(0xFF201913),
++            onSurface = Color(0xFFF3E6D2),
++            surfaceVariant = Color(0xFF3A2E22),
++            onSurfaceVariant = Color(0xFFD8C3A5),
++            surfaceTint = Color(0xFF5FC6BD),
++            inverseSurface = Color(0xFFF3E6D2),
++            inverseOnSurface = Color(0xFF33241A),
++            inversePrimary = Color(0xFF0B6B6B),
++            outline = Color(0xFFA98B66),
++            outlineVariant = Color(0xFF4A3A2A),
++            surfaceBright = Color(0xFF2E241B),
++            surfaceDim = Color(0xFF171310),
++            surfaceContainerLowest = Color(0xFF120E0B),
++            surfaceContainerLow = Color(0xFF1D1712),
++            surfaceContainer = Color(0xFF251D16),
++            surfaceContainerHigh = Color(0xFF2E241B),
++            surfaceContainerHighest = Color(0xFF3A2E22),
++        )
++    } else {
++        lightColorScheme(
++            primary = Color(0xFF0B6B6B),
++            onPrimary = Color(0xFFFFFFFF),
++            primaryContainer = Color(0xFFCDE8E2),
++            onPrimaryContainer = Color(0xFF053B3B),
++            secondary = Color(0xFFB96A00),
++            onSecondary = Color(0xFFFFFFFF),
++            secondaryContainer = Color(0xFFFBE3BC),
++            onSecondaryContainer = Color(0xFF4A2A00),
++            tertiary = Color(0xFFD9820B),
++            onTertiary = Color(0xFFFFFFFF),
++            tertiaryContainer = Color(0xFFFBE3BC),
++            onTertiaryContainer = Color(0xFF4A2A00),
++            background = Color(0xFFFBF0DD),
++            onBackground = Color(0xFF33241A),
++            surface = Color(0xFFFFF8EC),
++            onSurface = Color(0xFF33241A),
++            surfaceVariant = Color(0xFFF3E2C4),
++            onSurfaceVariant = Color(0xFF6B5546),
++            surfaceTint = Color(0xFF0B6B6B),
++            inverseSurface = Color(0xFF33241A),
++            inverseOnSurface = Color(0xFFFBF0DD),
++            inversePrimary = Color(0xFF5FC6BD),
++            outline = Color(0xFFC9A87C),
++            outlineVariant = Color(0xFFE4CFA9),
++            surfaceBright = Color(0xFFFFF8EC),
++            surfaceDim = Color(0xFFF0DEC0),
++            surfaceContainerLowest = Color(0xFFFFFFFF),
++            surfaceContainerLow = Color(0xFFFFF3DF),
++            surfaceContainer = Color(0xFFF9EAD2),
++            surfaceContainerHigh = Color(0xFFF6E3C2),
++            surfaceContainerHighest = Color(0xFFF3DCB4),
++        )
++    }
++
+ fun themeColorScheme(
+     seedColor: Color,
+     isDark: Boolean,
+     paletteStyle: ThemePaletteStyle,
+     contrastLevel: Double = 0.0,
+     seedFromArtwork: Boolean = false,
+-): ColorScheme {
+-    val seed = if (seedColor.isOpaqueAndFinite()) seedColor else seedColor.copy(alpha = 1f).takeIf { it.isOpaqueAndFinite() }
+-    val contrast = contrastLevel.takeIf { it.isFinite() }?.coerceIn(0.0, 1.0) ?: 0.0
+-    val style = resolvePaletteStyle(paletteStyle, seed ?: DefaultThemeColor, seedFromArtwork)
+-    val scheme = generatedColorScheme(seed ?: DefaultThemeColor, isDark, style, contrast)
+-    if (seed == DefaultThemeColor || scheme.isLegible(isDark)) return scheme
+-    Logger.w("Theme", "Generated $paletteStyle palette is illegible; using the default seed")
+-    return generatedColorScheme(DefaultThemeColor, isDark, style, contrast)
+-}
++): ColorScheme = dbMusicColorScheme(isDark)
+ 
+ fun resolvePaletteStyle(
+     paletteStyle: ThemePaletteStyle,
+diff --git a/shared/src/commonMain/kotlin/com/metrolist/shared/ui/theme/Shapes.kt b/shared/src/commonMain/kotlin/com/metrolist/shared/ui/theme/Shapes.kt
+index a428e3b..9ee59bb 100644
+--- a/shared/src/commonMain/kotlin/com/metrolist/shared/ui/theme/Shapes.kt
++++ b/shared/src/commonMain/kotlin/com/metrolist/shared/ui/theme/Shapes.kt
+@@ -14,23 +14,23 @@ import com.metrolist.shared.settings.Settings
+ 
+ val MetrolistShapes =
+     Shapes(
+-        extraSmall = RoundedCornerShape(16.dp),
+-        small = RoundedCornerShape(20.dp),
+-        medium = RoundedCornerShape(24.dp),
+-        large = RoundedCornerShape(28.dp),
+-        extraLarge = RoundedCornerShape(32.dp),
++        extraSmall = RoundedCornerShape(20.dp),
++        small = RoundedCornerShape(24.dp),
++        medium = RoundedCornerShape(28.dp),
++        large = RoundedCornerShape(36.dp),
++        extraLarge = RoundedCornerShape(44.dp),
+     )
+ 
+ object ComponentShapes {
+-    val CardShape = RoundedCornerShape(20.dp)
+-    val BottomSheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+-    val SmallThumbnailShape get() = RoundedCornerShape(uiEnhanced(4.dp, 8.dp))
+-    val ThumbnailShape get() = RoundedCornerShape(uiEnhanced(6.dp, 12.dp))
+-    val AlbumArtShape get() = RoundedCornerShape(uiEnhanced(16.dp, 32.dp))
+-    val MenuExteriorShape = RoundedCornerShape(28.dp)
+-    val MenuGroupShape = RoundedCornerShape(20.dp)
++    val CardShape = RoundedCornerShape(28.dp) // dbMusic big rounded cards
++    val BottomSheetShape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp)
++    val SmallThumbnailShape get() = RoundedCornerShape(uiEnhanced(10.dp, 14.dp))
++    val ThumbnailShape get() = RoundedCornerShape(uiEnhanced(14.dp, 20.dp))
++    val AlbumArtShape get() = RoundedCornerShape(uiEnhanced(24.dp, 36.dp))
++    val MenuExteriorShape = RoundedCornerShape(32.dp)
++    val MenuGroupShape = RoundedCornerShape(24.dp)
+     val MenuItemShape = RoundedCornerShape(8.dp)
+-    val SearchExteriorCornerRadius = 24.dp
++    val SearchExteriorCornerRadius = 28.dp
+     val SearchItemCornerRadius = 6.dp
+ }
+ 
+diff --git a/shared/src/commonMain/kotlin/com/metrolist/shared/ui/theme/Typography.kt b/shared/src/commonMain/kotlin/com/metrolist/shared/ui/theme/Typography.kt
+index 8a859e7..9fe5651 100644
+--- a/shared/src/commonMain/kotlin/com/metrolist/shared/ui/theme/Typography.kt
++++ b/shared/src/commonMain/kotlin/com/metrolist/shared/ui/theme/Typography.kt
+@@ -49,7 +49,7 @@ fun MetrolistTypography(localeList: LocaleList = currentAppLocaleList()): Typogr
+         displayLarge =
+             TextStyle(
+                 fontFamily = font,
+-                fontWeight = FontWeight.Bold,
++                fontWeight = FontWeight.ExtraBold, // dbMusic playful bold headings
+                 localeList = localeList,
+                 fontSize = 57.sp,
+                 lineHeight = 64.sp,
+@@ -58,7 +58,7 @@ fun MetrolistTypography(localeList: LocaleList = currentAppLocaleList()): Typogr
+         displayMedium =
+             TextStyle(
+                 fontFamily = font,
+-                fontWeight = FontWeight.Bold,
++                fontWeight = FontWeight.ExtraBold, // dbMusic playful bold headings
+                 fontSize = 45.sp,
+                 localeList = localeList,
+                 lineHeight = 52.sp,
+@@ -67,7 +67,7 @@ fun MetrolistTypography(localeList: LocaleList = currentAppLocaleList()): Typogr
+         displaySmall =
+             TextStyle(
+                 fontFamily = font,
+-                fontWeight = FontWeight.Bold,
++                fontWeight = FontWeight.ExtraBold, // dbMusic playful bold headings
+                 fontSize = 36.sp,
+                 localeList = localeList,
+                 lineHeight = 44.sp,
+@@ -76,7 +76,7 @@ fun MetrolistTypography(localeList: LocaleList = currentAppLocaleList()): Typogr
+         headlineLarge =
+             TextStyle(
+                 fontFamily = font,
+-                fontWeight = FontWeight.Bold,
++                fontWeight = FontWeight.ExtraBold, // dbMusic playful bold headings
+                 fontSize = 32.sp,
+                 localeList = localeList,
+                 lineHeight = 40.sp,
+@@ -85,7 +85,7 @@ fun MetrolistTypography(localeList: LocaleList = currentAppLocaleList()): Typogr
+         headlineMedium =
+             TextStyle(
+                 fontFamily = font,
+-                fontWeight = FontWeight.Bold,
++                fontWeight = FontWeight.ExtraBold, // dbMusic playful bold headings
+                 fontSize = 28.sp,
+                 localeList = localeList,
+                 lineHeight = 36.sp,
+@@ -94,7 +94,7 @@ fun MetrolistTypography(localeList: LocaleList = currentAppLocaleList()): Typogr
+         headlineSmall =
+             TextStyle(
+                 fontFamily = font,
+-                fontWeight = FontWeight.Bold,
++                fontWeight = FontWeight.ExtraBold, // dbMusic playful bold headings
+                 fontSize = 24.sp,
+                 localeList = localeList,
+                 lineHeight = 32.sp,
+@@ -103,7 +103,7 @@ fun MetrolistTypography(localeList: LocaleList = currentAppLocaleList()): Typogr
+         titleLarge =
+             TextStyle(
+                 fontFamily = font,
+-                fontWeight = FontWeight.SemiBold,
++                fontWeight = FontWeight.Bold, // dbMusic bold titles
+                 localeList = localeList,
+                 fontSize = 22.sp,
+                 lineHeight = 28.sp,
+@@ -112,7 +112,7 @@ fun MetrolistTypography(localeList: LocaleList = currentAppLocaleList()): Typogr
+         titleMedium =
+             TextStyle(
+                 fontFamily = font,
+-                fontWeight = FontWeight.SemiBold,
++                fontWeight = FontWeight.Bold, // dbMusic bold titles
+                 fontSize = 16.sp,
+                 localeList = localeList,
+                 lineHeight = 24.sp,
+@@ -121,7 +121,7 @@ fun MetrolistTypography(localeList: LocaleList = currentAppLocaleList()): Typogr
+         titleSmall =
+             TextStyle(
+                 fontFamily = font,
+-                fontWeight = FontWeight.SemiBold,
++                fontWeight = FontWeight.Bold, // dbMusic bold titles
+                 fontSize = 14.sp,
+                 localeList = localeList,
+                 lineHeight = 20.sp,
